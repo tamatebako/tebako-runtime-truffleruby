@@ -84,11 +84,11 @@ flavors:
     # flavors coexist in one store: ruby-34.0.1-2.8.21 vs -2.8.22).
     # Digests are the v2.8.22 release's SHA256SUMS entries, fetched
     # 2026-09-28.
-    wrapper_tebako: "2.8.87"
+    wrapper_tebako: "2.8.90"
     wrapper_sha256:
-      macos-arm64: "981b17ba096eb35e36d05915d08cb110a1afd68bd06aff530728d0c2c64aadd7"
-      linux-gnu-x86_64: "ecdbdb619d37f6ebedbd67dcdeb7d62c517e2d3d1005650cb5022c4eeadfb7dc"
-      linux-gnu-arm64: "bdec17c43c02d3d4d42396d6c7f373ad2ff1a2bacbbd0464912e3451a2066170"
+      macos-arm64: "9c3c437c810253338d16ad8d7f71fbcfb220bd1c7396aebb23e40ccc1c8ba4e4"
+      linux-gnu-x86_64: "bccd9a11ea9160cbf281ee63060047afbf946d69f3bb7e99090e2ee68b2e5c84"
+      linux-gnu-arm64: "b4155eb8b4ab959616d0809c1e7be2ac5a0cb6a0a328b8821ff27bd59cab4f65"
     # The owner pair the composed smoke runs against (the jvm legs
     # download it into a throwaway store): the published java:graalvm
     # line — tamatebako/tebako-runtime-openjdk v2.8.21, graalvm CE 25.0.4.1 on the
@@ -192,7 +192,7 @@ runtime:
   # KEEPS its 2.8.22 override deliberately — the store entry name
   # carries the tebako line, so two flavors on one line would collide in
   # a single store; the split is what makes them coexist.
-  wrapper_tebako: "2.8.87"
+  wrapper_tebako: "2.8.90"
   # The wrapper's trust anchor, per tool-platform (the launcher is the
   # shipped runtime pair's process entry point — an unauthenticated
   # download would be a supply-chain hole). Digests are the v2.8.49
@@ -200,9 +200,9 @@ runtime:
   # carries the tebako#831 entry bridge + the tebako#839 .drectve
   # NUL-delimiter).
   wrapper_sha256:
-    macos-arm64: "981b17ba096eb35e36d05915d08cb110a1afd68bd06aff530728d0c2c64aadd7"
-    linux-gnu-x86_64: "ecdbdb619d37f6ebedbd67dcdeb7d62c517e2d3d1005650cb5022c4eeadfb7dc"
-    linux-gnu-arm64: "bdec17c43c02d3d4d42396d6c7f373ad2ff1a2bacbbd0464912e3451a2066170"
+    macos-arm64: "9c3c437c810253338d16ad8d7f71fbcfb220bd1c7396aebb23e40ccc1c8ba4e4"
+    linux-gnu-x86_64: "bccd9a11ea9160cbf281ee63060047afbf946d69f3bb7e99090e2ee68b2e5c84"
+    linux-gnu-arm64: "b4155eb8b4ab959616d0809c1e7be2ac5a0cb6a0a328b8821ff27bd59cab4f65"
 
 # Factory tools used by tools/build (the imager + the preload shim): the
 # tfs CLI and the link-unit tarball from the tamatebako/tebako release.
@@ -219,25 +219,25 @@ runtime:
 # with the same 2.5.0 tools — the model is a strict superset.
 tools:
   repo: "tamatebako/tebako"
-  release: "v2.8.87"
+  release: "v2.8.90"
   sha256:
     tfs:
-      macos-arm64: "75e54a53f88456dde008c7d9cf64e626897b89c64bf1b3c0e4466b6274377d60"
-      linux-gnu-x86_64: "30bf19d50a3985551ce55816ac530d24800d4d08ce4baac50550b93dd137dfa7"
-      linux-gnu-arm64: "27e4c16762c1d15cc1edfb9c1cf0edf52aa761ce3c51d03f3cc032e22cb39574"
+      macos-arm64: "715f59b54558ab6ddaabb29fe498f83150b2b8885db35f897549cc12697896ad"
+      linux-gnu-x86_64: "a54f3c8d635c7364463c950148122204cd69163ab7d2157ceb82c91667c63886"
+      linux-gnu-arm64: "72cb46fda6bd3ad1dacded87abd8471d9f2078f0c94d0f3b2a469bd393cfc07f"
     link-unit:                       # all legs are POSIX (upstream ships no windows build)
-      macos-arm64: "c7961c191dc9c3fd204b416faec37f4a6406436c6f606103658f1b96b4287901"
-      linux-gnu-x86_64: "ed2f1ff334998a064e94f5ac43e71f5dfec1190e1b83fa18a55cebc48790d68f"
-      linux-gnu-arm64: "44ef503df012be88efee8664617069b364578bdd4b5b3020e6abaabf9920235e"
+      macos-arm64: "42dfd4eb3c4812815bcd7bbc529b66f71a60d482961f6fbc26cc80e99747af38"
+      linux-gnu-x86_64: "c393a727601d820666f864f6e5afb8b4177dc3aa773e9ba5eb332c3eb0439397"
+      linux-gnu-arm64: "90869d8dcca7fcb977e0cb13557ce917a04713b292b76033dd6f882bb0458a91"
     # The dispatcher for the jvm legs' COMPOSED smoke (spec 33's real
     # wire: shim → dep runtime → owner runtime). Pinned for all three
     # tool platforms so the native legs' pins.rb run stays total; only
     # the jvm legs' smoke fetches it. Digests are the pinned line's own
     # SHA256SUMS entries (cross-checked at fetch like the tfs pin).
     tebako-shim:
-      macos-arm64: "8cc87b2ca00bb6bb269a4cf3700810ebd82951de5a8b5a40703a5fabf59b19cd"
-      linux-gnu-x86_64: "8d444e4ccff4739bcd8d7348ae965dea1984455763cfe9f067fffb8461727040"
-      linux-gnu-arm64: "c0cf89e232c9e4c63fdbe65e3f0c06fb77cd07fd6bd12acfac0f9fe45fa02822"
+      macos-arm64: "efbe77e8528afe268bdb19968c82f11faaf6c5ec835c435775d9668efc030448"
+      linux-gnu-x86_64: "2093aa55ccae15e5cbc050715ee46af11950d6de9f2dce71c9d275c66396999c"
+      linux-gnu-arm64: "d369c1fcf15022f8ba77297660ed233cc378602d343070ed3363868e0d2aa5fd"
 
 image:
   format: limnifs
