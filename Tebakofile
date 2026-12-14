@@ -84,11 +84,20 @@ flavors:
     # flavors coexist in one store: ruby-34.0.1-2.8.21 vs -2.8.22).
     # Digests are the v2.8.22 release's SHA256SUMS entries, fetched
     # 2026-09-28.
-    wrapper_tebako: "2.8.103"
+    # The jvm flavor rides its OWN line, never the native flavor's: the
+    # store entry name carries the tebako line, and a tag publishes
+    # exactly the flavor whose wrapper_tebako equals the tag — two
+    # flavors on one line collide in one store, and the publish job
+    # refuses the tag ("matches BOTH flavors' wrapper lines": tag run
+    # 49204105871, after the v2.8.103 pin-roll had moved both onto it).
+    # A tools pin-roll moves the NATIVE flavor only; the jvm line moves
+    # when a tag is cut for it on a line the native flavor is not on
+    # (tamatebako/tebako#1248).
+    wrapper_tebako: "2.8.102"
     wrapper_sha256:
-      macos-arm64: "5aee25fdd7578e086d60cb21ac1a1364c3c5d533f97fdae4552b68fae9e6be67"
-      linux-gnu-x86_64: "e15ee5b63aaaf32bcf34c736040c5e0a4d29099a61144cc866553bcfe5babd1a"
-      linux-gnu-arm64: "f79a0139e3e14436660a3f0a6894cacc2a9e0d08c4314c72c91c1039a3a949a7"
+      macos-arm64: "6a5df858e2c5d33f5f0fac453927c01775d45e13f5266f7ec6d269e38832968b"
+      linux-gnu-x86_64: "2ab7229c88799016749b3ba53340628f8a1c04c5fadec040bb7141287ae7d660"
+      linux-gnu-arm64: "58b97604d629998222dd9f30f3b3e01f2f4d2790d175e30d9637ebd66d087a99"
     # The owner pair the composed smoke runs against (the jvm legs
     # download it into a throwaway store): the published java:graalvm
     # line — tamatebako/tebako-runtime-openjdk v2.8.21, graalvm CE 25.0.4.1 on the
