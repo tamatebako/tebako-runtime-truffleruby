@@ -34,14 +34,23 @@ payloads:
     implementation: truffleruby
     platforms:
       aarch64-macos:
-        artifact: tebako-runtime-2.8.49-truffleruby-34.0.1-macos-arm64.tfs
-        sha256: 'dafe5750f1eca155dbb6bfee8511e04e24e9d98fbd3509891762f2820c375eb1'
+        artifact: tebako-runtime-2.8.103-truffleruby-34.0.1-macos-arm64.tfs
+        sha256: '9372de1a1b61282c4ac35f963d8cdccdfdb06c2db287aa85fdf1b96a449c2549'
+        blksum:
+          filename: tebako-runtime-2.8.103-truffleruby-34.0.1-macos-arm64.tfs.blksum.json
+          sha256: '39a2d9a04172d94c126aa5acab38242bcb4a1c99f6bdb011bca3bca2f273dc48'
       x86_64-linux-gnu:
-        artifact: tebako-runtime-2.8.49-truffleruby-34.0.1-linux-gnu-x86_64.tfs
-        sha256: '1215f6d4f1efec4a389ef6ffbf5c8fb68eac19a7ca4dda183a120c65e1917e9b'
+        artifact: tebako-runtime-2.8.103-truffleruby-34.0.1-linux-gnu-x86_64.tfs
+        sha256: '46cfde5f506d919c6b609aec88f7ad751cf2e6571868a907762c0ebd6b240b7c'
+        blksum:
+          filename: tebako-runtime-2.8.103-truffleruby-34.0.1-linux-gnu-x86_64.tfs.blksum.json
+          sha256: 'cf3bd10c414a69aed57c314f14307ab49dbf5b0d8a2590280ba9122934982179'
       aarch64-linux-gnu:
-        artifact: tebako-runtime-2.8.49-truffleruby-34.0.1-linux-gnu-arm64.tfs
-        sha256: 'a7895946c340f25ffae2132090a2ff80174bc81cd8be566f20d43f15c6b2bd60'
+        artifact: tebako-runtime-2.8.103-truffleruby-34.0.1-linux-gnu-arm64.tfs
+        sha256: 'a7bee753a9b9ee5366aa76f7a337f31bc8f1d3ac726cf596f76b55fd2339ac11'
+        blksum:
+          filename: tebako-runtime-2.8.103-truffleruby-34.0.1-linux-gnu-arm64.tfs.blksum.json
+          sha256: 'f138ee46c0640497cbc214c6af22c47d40912ab85798cf34db8cd1fa5b9b5ee6'
     release:
-      ref: tfs:github:tamatebako/tebako-runtime-truffleruby:v2.8.49
+      ref: tfs:github:tamatebako/tebako-runtime-truffleruby:v2.8.103
   default: '34.0.1'
