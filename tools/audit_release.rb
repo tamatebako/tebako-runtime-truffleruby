@@ -1,0 +1,115 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Copyright (c) 2026 [Ribose Inc](https://www.ribose.com).
+# All rights reserved.
+# This file is a part of the Tebako project.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+# TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+# PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS
+# BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
+
+require "bundler/setup"
+require "octokit"
+
+# CI log truth: flush every line so the runner's timestamps are the
+# writes' real times (the 2026-08-20 wedge lesson, rt-python's
+# upload_release.rb).
+$stdout.sync = true
+
+# The expected (flavor × platform) matrix flows from the build workflow +
+# Tebakofile through the feedstock model — never a second hand-authored
+# copy (spec 00 §10).
+$LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+require "feedstock"
+
+RUNTIME_REPO = "tamatebako/tebako-runtime-truffleruby" unless defined?(RUNTIME_REPO)
+
+# The release audit (spec 13 §2a — completeness is a QUERY, not a gate
+# that mutates): strictly read-only. The publish job uploads the served
+# set and the sign pass converges every name's .asc before this runs;
+# this is the whole-release check that the tag's expected names actually
+# landed. A tag ships exactly ONE flavor (the one whose wrapper line IS
+# the tag), so the expected set is that flavor's matrix legs: every
+# leg's pair (wrapper exe + env image), each asset's .sha256 sidecar,
+# the blksum sidecar and its anchor, the package's .manifest.json shard,
+# and the two derived monoliths (manifest.json + SHA256SUMS.txt — served
+# names here, trr#140); on signing-enabled lines every served name
+# additionally owes its own .asc (spec 09 §5's no-fold rule). Any gap is
+# a named failure listing every missing name; the release is never
+# touched.
+class ReleaseAudit
+  class AuditError < StandardError; end
+
+  def initialize(client: nil, env: ENV)
+    @env = env
+    @client = client || Octokit::Client.new(access_token: @env.fetch("GITHUB_TOKEN"), auto_paginate: true)
+    @version = @env.fetch("TEBAKO_VERSION")
+    @tag = "v#{@version}"
+  end
+
+  def run
+    release = find_release
+    present = @client.release_assets(release.url).map(&:name)
+    missing = expected_names - present
+    report(missing)
+    return :clean if missing.empty?
+
+    raise AuditError, "NAMED FAILURE: release #{@tag} failed the audit " \
+                      "(#{missing.size} expected asset(s) missing) — see above"
+  end
+
+  # The flavor-aware expectation: the published flavor's legs + the
+  # monoliths — plus every name's .asc when the line signs.
+  def expected_names
+    Feedstock.expected_asset_names(@version, signing: signing_enabled?, env: @env)
+  end
+
+  private
+
+  def signing_enabled?
+    @env["TEBAKO_RELEASE_SIGNING_ENABLED"] == "true"
+  end
+
+  def find_release
+    @client.release_for_tag(RUNTIME_REPO, @tag)
+  rescue Octokit::NotFound
+    raise AuditError, "NAMED FAILURE: no release found for tag #{@tag} — nothing to audit"
+  end
+
+  def report(missing)
+    if missing.empty?
+      puts "#{@tag}: audit clean — the expected matrix is served" \
+           "#{signing_enabled? ? " (with full .asc coverage — spec 09 §5)" : ""}"
+    else
+      puts "::error::Release #{@tag} is incomplete: #{missing.size} expected asset(s) missing"
+      missing.sort.each { |name| puts "::error::Missing asset: #{name}" }
+    end
+  end
+end
+
+if __FILE__ == $PROGRAM_NAME
+  begin
+    ReleaseAudit.new.run
+  rescue ReleaseAudit::AuditError, Feedstock::FeedstockError, KeyError => e
+    warn e.message
+    exit 1
+  end
+end
