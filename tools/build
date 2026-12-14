@@ -271,7 +271,10 @@ mkdir -p "$WORK" "$OUT"
 step "fetch + sha256-verify $IMPLEMENTATION $VERSION ($TRIPLET)"
 ARCHIVE="$WORK/$IMPLEMENTATION-home$EXT"
 if [ ! -f "$ARCHIVE" ]; then
-  curl -sL --fail -o "$ARCHIVE" "$URL"
+  # The ONE fetch helper: a fresh release's CDN 403/404 is propagation
+  # (read-after-write), retried against a ~10-minute budget — the
+  # sha256_check below stays the fail-closed anchor on the body.
+  "$FEEDSTOCK/tools/fetch_release_asset" "$URL" "$ARCHIVE"
 fi
 sha256_check "$SHA256" "$ARCHIVE"
 
@@ -650,11 +653,14 @@ mkdir -p "$STORE/runtimes/$OWNER_STORE_ID" "$STORE/runtimes/$DEP_STORE_ID" \
 # the tfs fetch — shard-era releases ship no monolithic SHA256SUMS.txt;
 # each sidecar sits next to its asset).
 obase="https://github.com/$OWNER_REPO/releases/download/$OWNER_RELEASE"
-curl -sL --fail -o "$WORK/owner.exe" "$obase/$OWNER_STEM"
-curl -sL --fail -o "$WORK/owner.tfs" "$obase/$OWNER_STEM.tfs"
-curl -sL --fail -o "$WORK/owner.manifest.json" "$obase/$OWNER_STEM.manifest.json"
-curl -sL --fail -o "$WORK/owner.exe.sha256" "$obase/$OWNER_STEM.sha256"
-curl -sL --fail -o "$WORK/owner.tfs.sha256" "$obase/$OWNER_STEM.tfs.sha256"
+# The owner pair's fetches ride the ONE helper (the propagation budget —
+# a fresh owner release's assets 403/404 while the CDN catches up); the
+# pin + sidecar cross-checks below stay the fail-closed anchors.
+"$FEEDSTOCK/tools/fetch_release_asset" "$obase/$OWNER_STEM" "$WORK/owner.exe"
+"$FEEDSTOCK/tools/fetch_release_asset" "$obase/$OWNER_STEM.tfs" "$WORK/owner.tfs"
+"$FEEDSTOCK/tools/fetch_release_asset" "$obase/$OWNER_STEM.manifest.json" "$WORK/owner.manifest.json"
+"$FEEDSTOCK/tools/fetch_release_asset" "$obase/$OWNER_STEM.sha256" "$WORK/owner.exe.sha256"
+"$FEEDSTOCK/tools/fetch_release_asset" "$obase/$OWNER_STEM.tfs.sha256" "$WORK/owner.tfs.sha256"
 sha256_check "$OWNER_EXE_SHA256" "$WORK/owner.exe"
 sha256_check "$OWNER_IMAGE_SHA256" "$WORK/owner.tfs"
 for f in exe tfs; do
