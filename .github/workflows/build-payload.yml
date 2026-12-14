@@ -31,9 +31,12 @@ name: build-payload
 # repo variable), so the wrapper's .sha256 sidecar and the release
 # shard's digest anchor the exact SIGNED bytes by construction. No
 # windows leg exists (upstream ships no truffleruby windows build), so
-# no Authenticode block rides this workflow; every leg OpenPGP-signs its
-# own served names right after the publish job uploads them on
-# signing-enabled lines (spec 09 §5, the tebako-release gem's signer).
+# no Authenticode block rides this workflow; the publish job
+# OpenPGP-signs every served name right after uploading it on
+# signing-enabled lines (spec 09 §5, the tebako-release gem's signer —
+# Tebakofile's tools.release_tooling pins the machinery), and the
+# release audit (tools/audit_release.rb) asserts the published flavor's
+# full .asc coverage before the registry render.
 #
 # PIN DISCIPLINE (the owner's rule): this workflow carries NO version or
 # digest literals. Tebakofile is the SSOT — the `tools:` block pins the
@@ -413,6 +416,62 @@ jobs:
             fi
           done
 
+      # Signing parity with the sibling runtime factories (spec 09 §5):
+      # every served name carries a detached `.asc`, signed by the ONE
+      # release machinery (tebako-release — Tebakofile's
+      # tools.release_tooling pins it) over the bytes the release
+      # listing serves. The gate keeps unsigned first-class — with
+      # TEBAKO_RELEASE_SIGNING_ENABLED unset the pass prints its disarm
+      # line and exits 0, so this step runs on every publish and can
+      # never take a release down. Armed, it needs
+      # TEBAKO_RELEASE_SIGNING_KEY (the house secret the sibling
+      # factories use) and signs whatever the listing shows as stale —
+      # this release serves exactly the published flavor's names, so the
+      # pass covers exactly them. The pinned line's dual-signature arm
+      # (TEBAKO_PQC_RELEASE_SIGNING_KEY, v0.5.6+) stays unwired while the
+      # secret is unset — its absence is the classical-only no-op the
+      # signer is designed for.
+      - name: Set up ruby for the release machinery
+        if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
+        uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Sign the release assets (spec 09 §5)
+        if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ steps.fleet.outputs.token }}
+          GH_TOKEN: ${{ steps.fleet.outputs.token }}
+          TEBAKO_RELEASE_REPO: ${{ github.repository }}
+          TEBAKO_RELEASE_SIGNING_ENABLED: ${{ vars.TEBAKO_RELEASE_SIGNING_ENABLED }}
+          TEBAKO_RELEASE_SIGNING_KEY: ${{ secrets.TEBAKO_RELEASE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          # The tag IS the line here; the machinery derives v<VERSION>
+          # when no explicit tag is given, so both spellings are passed.
+          TEBAKO_RELEASE_TAG="$GITHUB_REF_NAME"
+          TEBAKO_VERSION="${GITHUB_REF_NAME#v}"
+          export TEBAKO_RELEASE_TAG TEBAKO_VERSION
+          bundle exec tebako-release sign
+
+      # The audit (spec 13 §2a — completeness is a QUERY, read-only):
+      # the upload + sign steps above already converged every name, so
+      # this step never downloads a byte — it verifies the published
+      # flavor's expected served set (the matrix legs' write-once names
+      # + the two monoliths, and — on signing-enabled lines — every
+      # name's .asc, spec 09 §5) against the release's own listing. A
+      # gap fails the job BEFORE the registry render (a partial release
+      # never mirrors).
+      - name: Audit the release (spec 13 §2a)
+        if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEBAKO_RELEASE_SIGNING_ENABLED: ${{ vars.TEBAKO_RELEASE_SIGNING_ENABLED }}
+        # The tag IS the tebako product line (v<line>); the tool wants
+        # the bare version.
+        run: TEBAKO_VERSION="${GITHUB_REF_NAME#v}" ./tools/audit_release.rb
+
       # SLSA L3 provenance over the exact bytes this tag ships — the
       # published flavor's wrapper exe + .tfs env image + both .sha256
       # sidecars + the release shard per triplet (the upload loop's own
@@ -435,6 +494,18 @@ jobs:
             done
           done
           cp manifest.json SHA256SUMS.txt attest-staging/
+      # The detached signatures are part of what this tag ships, so they
+      # are attested with the rest — read back from the release (the
+      # signer converged them there; it keeps no second copy) and only
+      # when the signing arm produced them.
+      - name: Stage the signature sidecars
+        if: ${{ always() && startsWith(github.ref, 'refs/tags/') && vars.TEBAKO_RELEASE_SIGNING_ENABLED == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download "$GITHUB_REF_NAME" --repo tamatebako/tebako-runtime-truffleruby \
+            --pattern '*.asc' --dir attest-staging --clobber
+          ls attest-staging/*.asc | wc -l
       - name: Attest build provenance
         if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

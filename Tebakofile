@@ -229,6 +229,14 @@ runtime:
 tools:
   repo: "tamatebako/tebako"
   release: "v2.8.103"
+  # The release machinery pin: the tamatebako/tebako-release-tooling tag
+  # the Gemfile resolves (the publish job's `tebako-release sign` exe).
+  # The gem is the signer's single owner (ecosystem invariant 10) — this
+  # feedstock carries no copy of it. v0.5.6: the signing tool comes from
+  # the newest tebako release that CARRIES it — never a half-published
+  # one (v0.17.23 lost its macOS sign legs to that window); every
+  # signing sibling factory pins this line.
+  release_tooling: "v0.5.6"
   sha256:
     tfs:
       macos-arm64: "c88242ca6e7081f3f3130b45cfccea802eca4b0a41a361927e5c7980df6a25bd"
