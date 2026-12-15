@@ -325,30 +325,24 @@ jobs:
             mv "$d"* "out/$p/"
             rmdir "$d"
           done
-      # The runtime release flow (spec 28 §6): the tag IS the tebako
-      # product line (v<line>, the trr convention — the resolver's
-      # {base}/v<tebako_version>/<asset> URL shape answers it). The two
-      # flavors ride DIFFERENT lines (native 2.4.0, jvm 2.5.0 — the mode
-      # rides the tebako line, spec 28 §8), so a tag publishes exactly ONE
-      # flavor: the one whose wrapper_tebako equals the tag's version.
-      # The other flavor's legs still ran (every tag proves both build),
-      # but their artifacts are CI-only here — the published flavor's
-      # sibling registry entry on main stays BYTE-STABLE (the java/06
-      # acceptance principle).
+      # The runtime release flow (spec 13 §4a; spec 28 §6 rides it): the
+      # tag carries the line and the optional serial (v<line> or
+      # v<line>-<N>, the trr convention — the resolver's {base}/<tag>/<asset>
+      # URL shape answers the full tag). The flavor mapping ignores the
+      # serial: the two flavors ride DIFFERENT lines (native 2.8.103, jvm
+      # 2.8.102 — the mode rides the tebako line, spec 28 §8), so a tag
+      # publishes exactly ONE flavor: the one whose wrapper_tebako equals
+      # the tag's LINE. A tag matching BOTH flavors' lines (the mode-line
+      # mapping collision) or no flavor's line is refused by name before
+      # any mutation. The other flavor's legs still ran (every tag proves
+      # both build), but their artifacts are CI-only here — the published
+      # flavor's sibling registry entry on main stays BYTE-STABLE (the
+      # java/06 acceptance principle).
       - name: Select the flavor this tag ships (the tag IS the wrapper line)
         shell: bash
         run: |
           set -euo pipefail
-          tag_line="${GITHUB_REF_NAME#v}"
-          pub=""
-          for f in native jvm; do
-            line=$(ruby tools/pins.rb macos-arm64 "$f" --env | grep '^WRAPPER_RELEASE=' | cut -d= -f2)
-            if [ "${line#v}" = "$tag_line" ]; then
-              [ -z "$pub" ] || { echo "::error::tag $GITHUB_REF_NAME matches BOTH flavors' wrapper lines — the mode-line mapping is broken"; exit 1; }
-              pub="$f"
-            fi
-          done
-          [ -n "$pub" ] || { echo "::error::tag $GITHUB_REF_NAME matches no flavor's wrapper line (Tebakofile)"; exit 1; }
+          pub="$(ruby tools/release_tag.rb flavor "$GITHUB_REF_NAME")"
           echo "PUBLISH_FLAVOR=$pub" >> "$GITHUB_ENV"
       - name: Read the toolchain pins (Tebakofile is the SSOT)
         run: ruby tools/pins.rb macos-arm64 "$PUBLISH_FLAVOR" --env >> "$GITHUB_ENV"
@@ -448,10 +442,12 @@ jobs:
           TEBAKO_RELEASE_SIGNING_KEY: ${{ secrets.TEBAKO_RELEASE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          # The tag IS the line here; the machinery derives v<VERSION>
-          # when no explicit tag is given, so both spellings are passed.
+          # The tag carries the line and the optional serial (spec 13
+          # §4a): the machinery targets the FULL tag while the bare
+          # version is the LINE.
+          line="$(ruby tools/release_tag.rb line "$GITHUB_REF_NAME")"
           TEBAKO_RELEASE_TAG="$GITHUB_REF_NAME"
-          TEBAKO_VERSION="${GITHUB_REF_NAME#v}"
+          TEBAKO_VERSION="$line"
           export TEBAKO_RELEASE_TAG TEBAKO_VERSION
           bundle exec tebako-release sign
 
@@ -468,9 +464,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TEBAKO_RELEASE_SIGNING_ENABLED: ${{ vars.TEBAKO_RELEASE_SIGNING_ENABLED }}
-        # The tag IS the tebako product line (v<line>); the tool wants
-        # the bare version.
-        run: TEBAKO_VERSION="${GITHUB_REF_NAME#v}" ./tools/audit_release.rb
+        # The tag carries the line and the optional serial (spec 13 §4a):
+        # the audit looks up the FULL tag and keys identity by the LINE.
+        run: |
+          line="$(ruby tools/release_tag.rb line "$GITHUB_REF_NAME")"
+          TEBAKO_RELEASE_TAG="$GITHUB_REF_NAME" TEBAKO_VERSION="$line" ./tools/audit_release.rb
 
       # SLSA L3 provenance over the exact bytes this tag ships — the
       # published flavor's wrapper exe + .tfs env image + both .sha256

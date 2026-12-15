@@ -56,6 +56,16 @@ names, self-consistently. The jvm flavor's fetched **owner** pair
 `Tebakofile`'s `owner_smoke` block gains an `implementation: graalvm`
 key when its pin moves to a release whose assets carry the segment.
 
+Release tags follow spec 13 §4a: `v<tebako-line>` for the line's first
+release, or `v<tebako-line>-<N>` (`N` digits ≥ 2) for a later release on
+the same line — the tag's LINE IS the tebako line the pair builds against
+(the serial is ignored for the flavor mapping and rides the tag only,
+never the pin, asset stem, or store id). The two flavors ride different
+lines (native and jvm), so a tag publishes exactly one flavor. A
+release-monitor bump merged to main mints the next tag on each moved
+flavor's line (tag-on-merge) and publishes through the tag-push build; a
+tools-pin roll changes the line's tooling and mints no tag.
+
 ## The macOS dyld plane (tebako#1117)
 
 The hardened runtime strips `DYLD_INSERT_LIBRARIES` at exec on macOS 14
