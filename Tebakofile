@@ -134,32 +134,24 @@ flavors:
           strip_components: 1
     owner_smoke:
       repo: "tamatebako/tebako-runtime-openjdk"
-      release: "v2.8.47"
+      release: "v2.8.104"
+      # The owner runtime reads this runtime's image through its own tfs
+      # driver; the stale v2.8.47 owner's limnifs reader cannot
+      # materialize the images written by the current limnifs writer
+      # (home-tree extraction EIO, tebako#1291). v2.8.104's graalvm
+      # owner embeds limnifs-core 0.3.70 and reads them. The owner line
+      # stays >= 2.5.0 (spec-33 entry routing, tebako#552) and keeps the
+      # shared inline-metadata ceiling; the digests are the openjdk
+      # v2.8.104 release's own .sha256 / .tfs.sha256 sidecars.
       version: "25.0.4.1"
-      # The owner line MUST be >= 2.5.0 — the spec-33 entry-routing rule
-      # (the entry resolves past the dep mount) lives in that launcher; a
-      # 2.4.0 owner joins the entry onto the dep mount (the 2026-09-07
-      # local gate; tebako#552). v2.8.21 additionally shares the 64 MiB
-      # limnifs inline-metadata ceiling with this repo's v2.8.21 imager —
-      # the owner mounts this runtime's image through its own driver, so
-      # the caps must match. The exe digests equal the 2.8.21
-      # launcher's monolith entries (the pair's exe IS the launcher,
-      # byte-identical); the image digests are the openjdk v2.8.21
-      # release's .tfs.sha256 sidecar entries.
-      # tebako#716: the fetched owner pair's ASSET name follows the
-      # pinned owner release's own era. v2.8.21's assets are the
-      # segment-less spelling, so this block carries NO `implementation`
-      # key; the bump to a post-#716 owner release adds
-      # `implementation: graalvm` here, and tools/pins.rb's OWNER_STEM
-      # composes the segmented name from it.
-      tebako: "2.8.47"
+      tebako: "2.8.104"
       implementation: "graalvm"
       exe_sha256:
-        macos-arm64: "eeee3f7bff1f7b8bd3b17e624ab5856c4fb5d8edb446f79ab962b44bd5651704"
-        linux-gnu-x86_64: "7829d1a1f221aeca7bd79be40ebf3999563cbcff436f961b40bc08772ff06d1b"
+        macos-arm64: "f480bc0d0e304da9d2031c69ebd9b2539580b80171598c86bd8fa166abfea492"
+        linux-gnu-x86_64: "a8471ffd9b1c60552d9ff6c4206fc472c4cb71e57c24286ba72ddd9c20b01f38"
       image_sha256:
-        macos-arm64: "d6f62fad0853c3a30828d5ba2181bd134cf8b76fbceacc42bb17f4ac12c8605b"
-        linux-gnu-x86_64: "9a78cf9ca6ffb90c54426f0d616a2feeea98d011d51754a27a3193b60cfc77d8"
+        macos-arm64: "0a07374a07d758ce5f1a40e0e6963a8df77f3481e011134d5a04fb6217d198f6"
+        linux-gnu-x86_64: "ae6a74399822d797e23bd5c2334b474dd6bf21ed7ebec96fe9dc567a74eb2bea"
 
 runtime:
   engine: "ruby"
