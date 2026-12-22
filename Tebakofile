@@ -15,38 +15,39 @@ summary: "TruffleRuby (GraalVM Community, native mode) — tebako ruby RUNTIME p
 flavors:
   native:
     implementation: "truffleruby"
-    language_version: "3.4"          # the ruby language line (34.0.1 reports "like ruby 3.4.9")
-    abi_line: "34"                   # truffleruby's own line grammar (spec 28 §8's ABI line for native-ext payloads)
-    interpreter_api_version: "3.4"   # layout.yaml's required declared line
+    language_version: "4.0"          # the ruby language line (40.1.1 reports "like ruby 4.0.10")
+    abi_line: "40"                   # truffleruby's own line grammar (spec 28 §8's ABI line for native-ext payloads)
+    interpreter_api_version: "4.0"   # layout.yaml's required declared line
     # The complete bin/ inventory of the staged home (spec 03 §2.2
-    # completeness — verified against the staged macos tree 2026-09-06:
-    # 15 names; ruby + truffleruby are real Mach-O/ELF launchers, the
-    # rest are upstream's bash shims that self-locate via $0 and exec the
-    # sibling ruby — path-agnostic, no shebang rewrite needed).
-    entrypoints: [bundle, bundler, erb, gem, irb, racc, rake, rbs, rdbg, rdoc, ri, ruby, syntax_suggest, truffleruby, truffleruby-polyglot-get]
+    # completeness — verified against the staged macos tree 2026-12-22:
+    # 17 names; ruby, truffleruby and truffleruby-polyglot-get are real
+    # Mach-O/ELF launchers, the rest are upstream's bash shims that
+    # self-locate via $0 and exec the sibling ruby — path-agnostic, no
+    # shebang rewrite needed).
+    entrypoints: [bundle, bundler, erb, gem, irb, minitest, racc, rake, rbs, rdbg, rdoc, ri, ruby, syntax_suggest, test-unit, truffleruby, truffleruby-polyglot-get]
     upstream:
-      # TruffleRuby Community 34.0.1 (oracle/truffleruby, tag
-      # graal-34.0.1) — the NATIVE-mode archives (no JVM in the image).
+      # TruffleRuby Community 40.1.1 (oracle/truffleruby, tag
+      # graal-40.1.1) — the NATIVE-mode archives (no JVM in the image).
       # Upstream publishes NO sha256 sums: the pins below were computed
-      # from the downloaded archives 2026-09-06 and are the single trust
+      # from the downloaded archives 2026-12-22 and are the single trust
       # anchor (same standing as the recipe's link-unit pins).
       # Platform matrix: upstream ships NO windows build and no
       # macos-x86_64 build — the registry declares the three carried
       # triplets declaratively (never by omission).
-      version: "34.0.1"
-      tag: "graal-34.0.1"     # the upstream release tag (no build number upstream)
+      version: "40.1.1"
+      tag: "graal-40.1.1"     # the upstream release tag (no build number upstream)
       sources:
         - platform: "aarch64-macos"
-          url: "https://github.com/oracle/truffleruby/releases/download/graal-34.0.1/truffleruby-community-34.0.1-macos-aarch64.tar.gz"
-          sha256: "cadd829d48ce71da927e4aca9b02dd3f18fb2ff1a33f197d22d855b3fc087600"
+          url: "https://github.com/oracle/truffleruby/releases/download/graal-40.1.1/truffleruby-community-40.1.1-macos-aarch64.tar.gz"
+          sha256: "cdf9b79167f31070e39cf32e1e9bea718190a4af15f030c59f6851c23f3f0afe"
           strip_components: 1
         - platform: "x86_64-linux-gnu"
-          url: "https://github.com/oracle/truffleruby/releases/download/graal-34.0.1/truffleruby-community-34.0.1-linux-amd64.tar.gz"
-          sha256: "d73540e36d457555d57c7bff7c35805d05388912fb54a880dea10cc44d001f41"
+          url: "https://github.com/oracle/truffleruby/releases/download/graal-40.1.1/truffleruby-community-40.1.1-linux-amd64.tar.gz"
+          sha256: "871524186b5e599a010ec517d80912cdbd138f3cc26509764bff7c43aadd70e6"
           strip_components: 1
         - platform: "aarch64-linux-gnu"
-          url: "https://github.com/oracle/truffleruby/releases/download/graal-34.0.1/truffleruby-community-34.0.1-linux-aarch64.tar.gz"
-          sha256: "8b1156eda10f3a00c56544f91c3f06735db49fe5850d801bb2760ab0b8315441"
+          url: "https://github.com/oracle/truffleruby/releases/download/graal-40.1.1/truffleruby-community-40.1.1-linux-aarch64.tar.gz"
+          sha256: "7022ad63f541446a94df5c4a8c3147107c564f3c2be78b000666db042aa6b0df"
           strip_components: 1
 
   # The JVM-mode flavor (TODO.truffleruby/03 — spec 33's runtime-on-runtime
@@ -61,10 +62,10 @@ flavors:
   # whole-tree home annotation (the literal java_home key, tebako#548).
   jvm:
     implementation: "truffleruby"
-    language_version: "3.4"          # the ruby language line (same upstream build as native)
-    abi_line: "34"
-    interpreter_api_version: "26"    # the dogfood-proven layout line (the jvm home declares NO interpreter — spec 33 §5)
-    entrypoints: [bundle, bundler, erb, gem, irb, racc, rake, rbs, rdbg, rdoc, ri, ruby, syntax_suggest, truffleruby, truffleruby-polyglot-get]
+    language_version: "4.0"          # the ruby language line (same upstream build as native)
+    abi_line: "40"
+    interpreter_api_version: "4.0"   # the ruby language line (the jvm home declares NO interpreter — spec 33 §5)
+    entrypoints: [bundle, bundler, erb, gem, irb, minitest, racc, rake, rbs, rdbg, rdoc, ri, ruby, syntax_suggest, test-unit, truffleruby, truffleruby-polyglot-get]
     # The owner edge (spec 33 §2): graalvm-flavor java ONLY — a temurin
     # owner must produce the named error, never a slow silent run
     # (bench-2a 2026-09-07: interpreted JVM mode = fib34 ~5.2x SLOWER
@@ -100,37 +101,33 @@ flavors:
       linux-gnu-arm64: "58b97604d629998222dd9f30f3b3e01f2f4d2790d175e30d9637ebd66d087a99"
     # The owner pair the composed smoke runs against (the jvm legs
     # download it into a throwaway store): the published java:graalvm
-    # line — tamatebako/tebako-runtime-openjdk v2.8.21, graalvm CE 25.0.4.1 on the
-    # tebako 2.8.21 line. Digests are that release's per-asset .sha256
-    # sidecar entries (cross-checked at fetch; the owner exe IS the
-    # line's tebako-runtime-launcher bytes — same sums as the 2.8.21
-    # wrapper pins below, by construction). NOTE: this block sits AFTER upstream
+    # line — tamatebako/tebako-runtime-openjdk v2.8.104, graalvm CE 25.0.4.1 on the
+    # tebako 2.8.104 line. Digests are that release's per-asset .sha256
+    # sidecar entries (cross-checked at fetch). NOTE: this block sits AFTER upstream
     # on purpose — tools/build's indentation-anchored reader takes the
     # first 6-space `version:`/`tag:` in the flavor, which must be the
     # UPSTREAM's (the 2026-09-07 local gate caught owner_smoke.version
     # shadowing it: artifacts came out named ...-25.0.4.1-...).
     upstream:
-      # Same upstream release as native (graal-34.0.1) — the JVM-mode
+      # Same upstream release as native (graal-40.1.1) — the JVM-mode
       # archives. Upstream publishes NO sha256 sums: the pins below were
-      # computed from the downloaded archives 2026-09-07 and are the
+      # computed from the downloaded archives 2026-12-22 and are the
       # single trust anchor.
-      # Platform matrix: the graalvm OWNER's coverage is the constraint —
-      # openjdk-graalvm 25.0.4.1 ships macos-arm64 + linux-gnu-x86_64
-      # (+ windows-ucrt64, which truffleruby upstream does not cover).
-      # aarch64-linux-gnu lands when the graalvm flavor gains that leg —
-      # a named follow-up, never a silent omission (the linux-aarch64
-      # archive's computed sha256 for that day:
-      # c5b56f62a3238b98bab2fd2b624e16bc907b0f4f888b196950748739c5ce4790).
-      version: "34.0.1"
-      tag: "graal-34.0.1"
+      # Platform matrix: this flavor declares the two jvm legs the build
+      # matrix carries (macos-arm64, linux-gnu-x86_64) — the graalvm OWNER
+      # (openjdk-graalvm 25.0.5.1) ships macos-arm64 + linux-gnu-x86_64 +
+      # linux-gnu-arm64 + windows-ucrt64 (truffleruby upstream covers no
+      # windows); the aarch64-linux-gnu jvm leg remains a named follow-up.
+      version: "40.1.1"
+      tag: "graal-40.1.1"
       sources:
         - platform: "aarch64-macos"
-          url: "https://github.com/oracle/truffleruby/releases/download/graal-34.0.1/truffleruby-community-jvm-34.0.1-macos-aarch64.tar.gz"
-          sha256: "c1ca478c7534f4b1f317d11ac95b273757bbf273f6de533887f4a6129e588ab2"
+          url: "https://github.com/oracle/truffleruby/releases/download/graal-40.1.1/truffleruby-community-jvm-40.1.1-macos-aarch64.tar.gz"
+          sha256: "cd4ffa4d3591bfae9264f67ca6c00c6dae0273d7fd17ccfb78634c6dea9c767c"
           strip_components: 1
         - platform: "x86_64-linux-gnu"
-          url: "https://github.com/oracle/truffleruby/releases/download/graal-34.0.1/truffleruby-community-jvm-34.0.1-linux-amd64.tar.gz"
-          sha256: "62d65585fbff7c2b26398c397d0d2ea1b5fb4c7760c1dfe04c7dce966e6c9d15"
+          url: "https://github.com/oracle/truffleruby/releases/download/graal-40.1.1/truffleruby-community-jvm-40.1.1-linux-amd64.tar.gz"
+          sha256: "e484214ef4576cd675c4a1d365af7e1e3968324ea1f677cab67a0fbcf488ffed"
           strip_components: 1
     owner_smoke:
       repo: "tamatebako/tebako-runtime-openjdk"
@@ -179,7 +176,7 @@ runtime:
   mount_root_override: false       # closed default — under exec-cache the interpreter reads the materialized tree, never the mount; granting a no-op knob violates spec 00 §9
   # The tebako product line the pair builds against: the wrapper exe
   # (tebako-runtime-launcher) and the preload shim (link-unit). The line
-  # number names the artifacts (tebako-runtime-<line>-truffleruby-34.0.1-*
+  # number names the artifacts (tebako-runtime-<line>-truffleruby-40.1.1-*
   # — tebako#716's language segment is the flavor's implementation) and
   # the release tag (v<line> — the trr convention: the tag IS the tebako
   # line). v2.8.21 is the NATIVE flavor's line (the limnifs era: the

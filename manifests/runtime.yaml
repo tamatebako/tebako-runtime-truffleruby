@@ -30,7 +30,7 @@ provides:
   provides:
     engine: "@@ENGINE@@"
     version: "@@VERSION@@"
-    # language_version (3.4 — the language level this runtime implements,
+    # language_version (4.0 — the language level this runtime implements,
     # spec 28 §8) is NOT emitted here: the shipped tpkg model (v2.4.0)
     # has no EngineProvides.language_version field and mkimage
     # re-serializes through the model — the key would be silently dropped
