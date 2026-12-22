@@ -1,15 +1,14 @@
 # The truffleruby release monitor (propose-bump shape) — the bun/node
 # factories' monitor, adapted to this recipe: TWO flavors (`native` and
 # `jvm`) that ride ONE upstream release (graal-<ruby major>.<x>.<y>; the
-# recipe's own tag gives the line, 34). Daily: tools/monitor reads the newest
+# recipe's own tag gives the line, 40). Daily: tools/monitor reads the newest
 # oracle/truffleruby tag on that line, re-pins each flavor's
 # upstream.version / upstream.tag and its source url:/sha256:, and this
 # workflow turns the dirty tree into a pull request. TruffleRuby publishes
 # NO checksums, so each new archive is downloaded and hashed on the stream
 # (the byte count is printed) — the monitor never invents a digest. A newer
-# line (graal-40 today) is reported as newer_line and deliberately not
-# crossed. Never merges — the bump PR rides the PR checks and merges like
-# every other PR.
+# line is reported as newer_line and deliberately not crossed. Never merges —
+# the bump PR rides the PR checks and merges like every other PR.
 name: release-monitor
 
 on:

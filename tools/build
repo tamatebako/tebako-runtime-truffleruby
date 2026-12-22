@@ -462,8 +462,8 @@ if [ "$JVM_MODE" = 1 ]; then
   ON_RUNTIME_JSON='"on_runtime": {"engine": "'"$ON_ENGINE"'", "implementation": "'"$ON_IMPLEMENTATION"'", "constraint": "'"$ON_CONSTRAINT"'", "mount": "'"$ON_MOUNT"'"},'
 fi
 # The shard's version keys: ruby_version carries the RUNTIME's version
-# (34.0.1 — the selector's @ line, spec 28 §8), language_version the
-# ruby language compat line (3.4); implementation mirrors the L1
+# (40.1.1 — the selector's @ line, spec 28 §8), language_version the
+# ruby language compat line (4.0); implementation mirrors the L1
 # provides block for the store's entry_meta.
 cat > "$OUT/$STEM.manifest.json" <<EOF
 {
@@ -726,7 +726,7 @@ provides:
   entrypoints:
     - name: rbcsmoke
       path: /app/bin/hello
-      runtime_requirement: {engine: ruby, implementation: truffleruby, constraint: ">= 34, < 35"}
+      runtime_requirement: {engine: ruby, implementation: truffleruby, constraint: ">= 40, < 41"}
   platforms: universal
   capabilities: {exec: true, read: true}
 YAML

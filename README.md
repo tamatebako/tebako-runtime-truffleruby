@@ -7,9 +7,9 @@ the tebako-owned wrapper exe (`tebako-runtime-launcher`, the process
 entry point) plus the env image (`.tfs`, mounted — never extracted).
 
 - **kind:** runtime (`engine: ruby`, `implementation: truffleruby`)
-- **upstream:** TruffleRuby Community 34.0.1 (oracle/truffleruby,
-  graal-34.0.1) — the native-mode archives, repacked (no compilation)
-- **artifacts:** `tebako-runtime-<tebako-line>-truffleruby-34.0.1-<platform>`
+- **upstream:** TruffleRuby Community 40.1.1 (oracle/truffleruby,
+  graal-40.1.1) — the native-mode archives, repacked (no compilation)
+- **artifacts:** `tebako-runtime-<tebako-line>-truffleruby-40.1.1-<platform>`
   (the tebako#716 language segment is the flavor's implementation) +
   `.tfs` + `.sha256` sidecars + release shards, the derived
   `manifest.json` index + `SHA256SUMS.txt`, and this registry
@@ -24,7 +24,7 @@ entry point) plus the env image (`.tfs`, mounted — never extracted).
   the home tree materializes whole into the spec 22 §6 exec cache.
 
 Consumers' app payloads declare
-`runtime_requirement: {engine: ruby, implementation: truffleruby, constraint: "~> 34"}`
+`runtime_requirement: {engine: ruby, implementation: truffleruby, constraint: "~> 40"}`
 on their entrypoints (or select `ruby:truffleruby` through the spec 28
 grammar); the dispatcher resolves the newest compatible cached runtime
 (or downloads + verifies it from this repo's release index).

@@ -89,9 +89,9 @@ module ReleaseMonitor
   RECIPE_BASENAME = "Tebakofile"
 
   # The pinned line is the upstream tag's own line: graal-<ruby major>.<x>.<y>
-  # — the 34 line is truffleruby's ruby 3.4 line (language_version 3.4), and
-  # graal-40.0.0 is a NEWER line the monitor reports, never crosses. Both
-  # flavors ride the same upstream release (native and JVM-mode archives).
+  # — the 40 line is truffleruby's ruby 4.0 line (language_version 4.0); a
+  # newer major line is reported as newer_line, never crossed. Both flavors
+  # ride the same upstream release (native and JVM-mode archives).
   FLAVOR_LINES = {
     "native" => { rule: :tag_major, token: :version },
     "jvm" => { rule: :tag_major, token: :version }
