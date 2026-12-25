@@ -43,9 +43,10 @@ require "yaml"
 # `include:` one; a tag ships exactly ONE flavor (the one whose wrapper
 # line IS the tag — the publish job's select step answers the same
 # rule), so the expected served set is the published flavor's legs, not
-# the whole matrix; and the two monoliths (manifest.json,
-# SHA256SUMS.txt) ARE served names here (trr#140) — the audit expects
-# them beside the legs' write-once names.
+# the whole matrix. The retired monoliths (manifest.json, SHA256SUMS.txt)
+# are NEVER release assets (spec 13 §2a; tamatebako/tebako#1323): each
+# package's .manifest.json shard IS its release-index entry and the
+# legacy-reader derivations are computed consumer-side.
 module Feedstock
   class FeedstockError < StandardError; end
 
@@ -58,11 +59,6 @@ module Feedstock
   # segment) — the platform's two spellings, paired by the workflow
   # matrix (their single owner in this repo).
   PlatformLeg = Struct.new(:triplet, :asset_platform)
-
-  # The derived release monoliths (trr#140): the publish job renders
-  # them from the served shards and uploads them as the release index +
-  # trust anchor — served names, signed like every other.
-  MONOLITH_NAMES = ["manifest.json", "SHA256SUMS.txt"].freeze
 
   module_function
 
@@ -233,11 +229,12 @@ module Feedstock
   end
 
   # The whole served set a tag ships: the published flavor's legs' names
-  # plus the two derived monoliths — and, on signing-enabled lines,
-  # every name's detached .asc (spec 09 §5's no-fold rule).
+  # — and, on signing-enabled lines, every name's detached .asc
+  # (spec 09 §5's no-fold rule). The monoliths are never served names
+  # (spec 13 §2a; tamatebako/tebako#1323).
   def expected_asset_names(version, signing: false, env: ENV)
     flavor = published_flavor(version, env)
-    names = matrix_legs(flavor, env).flat_map { |leg| leg_asset_names(flavor, leg, env) } + MONOLITH_NAMES
+    names = matrix_legs(flavor, env).flat_map { |leg| leg_asset_names(flavor, leg, env) }
     names.sort!
     names += names.map { |name| "#{name}.asc" } if signing
     names

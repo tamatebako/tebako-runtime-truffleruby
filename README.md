@@ -11,9 +11,10 @@ entry point) plus the env image (`.tfs`, mounted — never extracted).
   graal-40.1.1) — the native-mode archives, repacked (no compilation)
 - **artifacts:** `tebako-runtime-<tebako-line>-truffleruby-40.1.1-<platform>`
   (the tebako#716 language segment is the flavor's implementation) +
-  `.tfs` + `.sha256` sidecars + release shards, the derived
-  `manifest.json` index + `SHA256SUMS.txt`, and this registry
-  (`tpkg-registry.yaml`) on the repo's releases
+  `.tfs` + `.sha256` sidecars + write-once `<stem>.manifest.json`
+  release shards, and this registry (`tpkg-registry.yaml`) on the repo's
+  releases — no aggregate `manifest.json` / `SHA256SUMS.txt` (the
+  published asset set plus the shards is the index, spec 13 §2a)
 - **platforms:** aarch64-macos, x86_64-linux-gnu, aarch64-linux-gnu —
   upstream ships NO windows and NO macos-x86_64 build; the registry
   declares the matrix declaratively

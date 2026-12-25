@@ -49,14 +49,23 @@ RUNTIME_REPO = "tamatebako/tebako-runtime-truffleruby" unless defined?(RUNTIME_R
 # landed. A tag ships exactly ONE flavor (the one whose wrapper line IS
 # the tag), so the expected set is that flavor's matrix legs: every
 # leg's pair (wrapper exe + env image), each asset's .sha256 sidecar,
-# the blksum sidecar and its anchor, the package's .manifest.json shard,
-# and the two derived monoliths (manifest.json + SHA256SUMS.txt — served
-# names here, trr#140); on signing-enabled lines every served name
-# additionally owes its own .asc (spec 09 §5's no-fold rule). Any gap is
-# a named failure listing every missing name; the release is never
-# touched.
+# the blksum sidecar and its anchor, and the package's .manifest.json
+# shard; on signing-enabled lines every served name additionally owes its
+# own .asc (spec 09 §5's no-fold rule). The retired monoliths
+# (manifest.json, SHA256SUMS.txt) must be ABSENT — the index is the set
+# of published assets plus the per-package shards (tamatebako/tebako#1323).
+# Every published asset must also be self-describing: its write-once
+# `.sha256` sidecar beside the served bytes. Any gap is a named failure
+# listing every missing, forbidden, or undescribed name; the release is
+# never touched.
 class ReleaseAudit
   class AuditError < StandardError; end
+
+  # The retired shared mutable names (spec 13 §2a; tamatebako/tebako#1323):
+  # never release assets again.
+  MONOLITH_NAMES = ["manifest.json", "SHA256SUMS.txt"].freeze
+  SIDECAR_SUFFIX = ".sha256"
+  SHARD_SUFFIX = ".manifest.json"
 
   def initialize(client: nil, env: ENV)
     @env = env
@@ -71,17 +80,31 @@ class ReleaseAudit
     release = find_release
     present = @client.release_assets(release.url).map(&:name)
     missing = expected_names - present
-    report(missing)
-    return :clean if missing.empty?
+    monoliths = MONOLITH_NAMES & present
+    undescribed = unselfdescribed(present)
+    report(missing, monoliths, undescribed)
+    return :clean if missing.empty? && monoliths.empty? && undescribed.empty?
 
     raise AuditError, "NAMED FAILURE: release #{@tag} failed the audit " \
-                      "(#{missing.size} expected asset(s) missing) — see above"
+                      "(#{missing.size} missing, #{monoliths.size} forbidden, " \
+                      "#{undescribed.size} without a #{SIDECAR_SUFFIX} sidecar) — see above"
   end
 
-  # The flavor-aware expectation: the published flavor's legs + the
-  # monoliths — plus every name's .asc when the line signs.
+  # The flavor-aware expectation: the published flavor's legs — plus
+  # every name's .asc when the line signs.
   def expected_names
     Feedstock.expected_asset_names(@version, signing: signing_enabled?, env: @env)
+  end
+
+  # Every published payload/document asset must carry its write-once
+  # `<asset>.sha256` sidecar. The signature sidecars (.asc), the checksum
+  # sidecars themselves, and the package shards (.manifest.json, which
+  # carries the sha256 pins of its artifacts) are the metadata layer.
+  def unselfdescribed(present)
+    present.reject do |name|
+      name.end_with?(".asc", SIDECAR_SUFFIX, SHARD_SUFFIX) ||
+        present.include?("#{name}#{SIDECAR_SUFFIX}")
+    end
   end
 
   private
@@ -96,13 +119,20 @@ class ReleaseAudit
     raise AuditError, "NAMED FAILURE: no release found for tag #{@tag} — nothing to audit"
   end
 
-  def report(missing)
+  def report(missing, monoliths, undescribed)
     if missing.empty?
       puts "#{@tag}: audit clean — the expected matrix is served" \
            "#{signing_enabled? ? " (with full .asc coverage — spec 09 §5)" : ""}"
     else
       puts "::error::Release #{@tag} is incomplete: #{missing.size} expected asset(s) missing"
       missing.sort.each { |name| puts "::error::Missing asset: #{name}" }
+    end
+    monoliths.each do |name|
+      puts "::error::#{name} is present on #{@tag} — the monoliths are NEVER release assets " \
+           "(spec 13 §2a; the index is the published asset set plus the per-package shards)"
+    end
+    undescribed.sort.each do |name|
+      puts "::error::#{name} carries no #{SIDECAR_SUFFIX} sidecar — every published asset must be self-describing"
     end
   end
 end
