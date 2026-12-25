@@ -18,8 +18,9 @@
 #   tebako-runtime-<tebako-line>-<truffleruby-version>-<asset-platform>.tfs
 #
 # plus per-asset .sha256 sidecars and the <stem>.manifest.json release
-# shard (the trr#140 shape; the publish job derives the monolith
-# manifest.json + SHA256SUMS.txt from the shards).
+# shard (the per-package write-once metadata unit: the shard IS the
+# release-index entry; the monoliths are NEVER release assets —
+# spec 13 §2a / tamatebako/tebako#1323).
 #
 # Inputs (env; the workflow's matrix exports the per-leg values):
 #   FLAVOR         the recipe's flavor key (the mode — default: native)
@@ -431,9 +432,10 @@ echo "wrapper: $EXE_OUT"
 echo "sha256: $exe_sha"
 
 # --------------------------------------------------------------- sidecars
-# The trust anchor + the release shard (trr#140: platform legs write only
-# their own assets + shards + sidecars; the publish job derives the
-# monolith manifest.json + SHA256SUMS.txt in its finalize pass).
+# The trust anchor + the release shard (spec 13 §2a: platform legs write
+# only their own assets + shards + sidecars; the published asset set
+# plus the shards IS the index — no monolith is ever derived or served,
+# tamatebako/tebako#1323).
 # capabilities: display metadata (the versions catalog's chip axis), never a
 # selector axis — the implementation IS the Graal JIT.
 step "sidecars (.sha256) + the release shard (<stem>.manifest.json)"
@@ -443,7 +445,7 @@ printf '%s  %s\n' "$sha" "$STEM.tfs" > "$IMG.sha256"
 # by the pinned tfs CLI's own blksum verb — the same emitter `tebako blksum`
 # and `tebako publish` call. Publishing it is what lets the lazy mount and
 # delta engage at all (tebako#868); the publish loop's "$stem"* glob ships
-# it, and its .sha256 joins SHA256SUMS.txt the same way.
+# it, and its own .sha256 sidecar is uploaded beside it the same way.
 step "blksum sidecar (the lazy mount's per-group digests)"
 "$TFS_CLI" blksum "$IMG" > /dev/null
 BLK="$IMG.blksum.json"
