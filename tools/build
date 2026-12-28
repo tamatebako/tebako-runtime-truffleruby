@@ -436,8 +436,6 @@ echo "sha256: $exe_sha"
 # only their own assets + shards + sidecars; the published asset set
 # plus the shards IS the index — no monolith is ever derived or served,
 # tamatebako/tebako#1323).
-# capabilities: display metadata (the versions catalog's chip axis), never a
-# selector axis — the implementation IS the Graal JIT.
 step "sidecars (.sha256) + the release shard (<stem>.manifest.json)"
 printf '%s  %s\n' "$sha" "$STEM.tfs" > "$IMG.sha256"
 
@@ -456,6 +454,24 @@ echo "blksum: $BLK"
 printf '%s  %s\n' "$exe_sha" "$STEM$EXE_SUFFIX" > "$EXE_OUT.sha256"
 ARCHIVE_NAME="$(basename "$URL")"
 RELEASE_REF="${GITHUB_REF_NAME:-local}"
+# The capability declaration (spec 13 §2a, tebako#1347): the fixed
+# vocabulary is zjit | yjit | jit | free_threaded | musl | sdk |
+# windows_signed; readers ignore strings outside it, so emit only what
+# THIS leg's build actually ships. The implementation IS the Graal/Truffle
+# JIT; a musl leg is musl with no glibc; windows_signed mirrors the
+# Authenticode armed state the sign gate reports (spec 34 §4).
+CAPABILITIES=""
+add_capability() { CAPABILITIES="${CAPABILITIES:+$CAPABILITIES, }\"$1\""; }
+add_capability jit
+case "$ASSET_PLATFORM $TRIPLET" in
+  *musl*) add_capability musl ;;
+esac
+case "$ASSET_PLATFORM" in
+  windows*)
+    if [ "${WINDOWS_SIGNED:-false}" = "true" ]; then add_capability windows_signed; fi
+    ;;
+esac
+CAPABILITIES="[$CAPABILITIES]"
 # The shard mirrors the on_runtime edge for the shim's plan-time read
 # (spec 33 §2; the in-image block stays the authority — the driver
 # cross-checks). Native-mode shards carry no such key.
@@ -475,7 +491,7 @@ cat > "$OUT/$STEM.manifest.json" <<EOF
   "ruby_version": "$VERSION",
   "language_version": "$LANG_VERSION",
   "implementation": "$IMPLEMENTATION",
-  "capabilities": ["jit"],
+  "capabilities": $CAPABILITIES,
   "platform": "$ASSET_PLATFORM",
   "filename": "$STEM$EXE_SUFFIX",
   "sha256": "$exe_sha",
