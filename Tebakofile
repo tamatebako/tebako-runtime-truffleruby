@@ -190,7 +190,7 @@ runtime:
   # KEEPS its 2.8.22 override deliberately — the store entry name
   # carries the tebako line, so two flavors on one line would collide in
   # a single store; the split is what makes them coexist.
-  wrapper_tebako: "2.8.112"
+  wrapper_tebako: "2.8.113"
   # The wrapper's trust anchor, per tool-platform (the launcher is the
   # shipped runtime pair's process entry point — an unauthenticated
   # download would be a supply-chain hole). Digests are the v2.8.49
@@ -198,9 +198,9 @@ runtime:
   # carries the tebako#831 entry bridge + the tebako#839 .drectve
   # NUL-delimiter).
   wrapper_sha256:
-    macos-arm64: "913d4468da1d1a11d1a7f3d33ed481f263b340340514ad016719b4d34b103eea"
-    linux-gnu-x86_64: "293e7eee46362ebd1c9fd8c78f23c2a1e4d57540500d650812247d0125b7e98e"
-    linux-gnu-arm64: "22b920d1230622f18c3bae07591311a56e3ae9f4e5a192a46543a1e2d50ef270"
+    macos-arm64: "0f00a18d0db51e4c11d3c5efe57a40de70e799148103470f759efb90f0603829"
+    linux-gnu-x86_64: "83fb60e3354be58e498a1c7b754339809dec7f2433d011e9063dbaf5097622d6"
+    linux-gnu-arm64: "2a9dd7996d6a3c5a4ed0d0aae965f184f81e344e7fb144ccde4b420078e13cf1"
 
 # Factory tools used by tools/build (the imager + the preload shim): the
 # tfs CLI and the link-unit tarball from the tamatebako/tebako release.
@@ -217,7 +217,7 @@ runtime:
 # with the same 2.5.0 tools — the model is a strict superset.
 tools:
   repo: "tamatebako/tebako"
-  release: "v2.8.112"
+  release: "v2.8.113"
   # The release machinery pin: the tamatebako/tebako-release-tooling tag
   # the Gemfile resolves (the publish job's `tebako-release sign` exe).
   # The gem is the signer's single owner (ecosystem invariant 10) — this
@@ -228,22 +228,22 @@ tools:
   release_tooling: "v0.5.6"
   sha256:
     tfs:
-      macos-arm64: "a2f50ac9164679c66865cadd34dd7daea5f6d41183ca12445a1ac2faefe012e6"
-      linux-gnu-x86_64: "a886cb36368d32a7f76184d859cbcd38dc3f4cf0c61554980821fa99663e1d5c"
-      linux-gnu-arm64: "306692abebbf79dc25bff1ea1c8706ad1e0364a09f7e9c533b0ea19d9e93ae5b"
+      macos-arm64: "9098dfc7772d28b66c69970a5eaa77147fb1f36d2acad04a9b2129c6fd7ddaec"
+      linux-gnu-x86_64: "60109fe49db6d9d3e46a434fb2851f82658236f1e526f0417f99943cc58cdf70"
+      linux-gnu-arm64: "afa48724ff6cf54ee24e35ccd6633ca84d2498202406ce32b07038bc8e5332a6"
     link-unit:                       # all legs are POSIX (upstream ships no windows build)
-      macos-arm64: "d24d3b831833219225d3cb0d424b01413332a28ae1ee09b5b7769b13357b168d"
-      linux-gnu-x86_64: "f5590df2577d3904b51c9b6a2c177b9efb676b0d6294353ad70260b57e608ccd"
-      linux-gnu-arm64: "2d08fe4b757168640e70f51946118c4627177f58241c84929296df5cdb6dec11"
+      macos-arm64: "2fd5efe413ccb25e4c420f99fce3de896598bdff52beb895c48697546a6e712a"
+      linux-gnu-x86_64: "d1bdcdb71e174f4f30a66cb537ac3f6f7b2e08e8b3ded5ce77bb92bf71a414dd"
+      linux-gnu-arm64: "f3cacfc5a4c5a724902570c7fd89e0ca2eb89c022fb17fdaf79f6bb19c70403b"
     # The dispatcher for the jvm legs' COMPOSED smoke (spec 33's real
     # wire: shim → dep runtime → owner runtime). Pinned for all three
     # tool platforms so the native legs' pins.rb run stays total; only
     # the jvm legs' smoke fetches it. Digests are the pinned line's own
     # SHA256SUMS entries (cross-checked at fetch like the tfs pin).
     tebako-shim:
-      macos-arm64: "30503f82dae6d41dbb0d2b93c004c22e5fe16a0f4866a9e541537ff1980d8be1"
-      linux-gnu-x86_64: "a207a0148be7751261b4d7de7ac03a1c8fc85d85813fb2e0e88c4c3236fbdc48"
-      linux-gnu-arm64: "1cae74836b4cade3eb221f90e707000f38f035ab0cc0afe38604287da49aae70"
+      macos-arm64: "d586d9148f17fa8a54cb80518f029ee19426dc3c5ad11359d15beed6309b608a"
+      linux-gnu-x86_64: "68c7d423799d6e6e47c2439e9cb4a7ede169095be00951a18c2609add144f3cb"
+      linux-gnu-arm64: "95a39e28b9d45316b2eba8069e019d3f8d215cd20a70250b8590f95bbc22bcd6"
 
 image:
   format: limnifs
